@@ -1,0 +1,108 @@
+#!/usr/bin/env python3
+import os
+import sys
+import shlex
+import webbrowser
+from pathlib import Path
+
+from timekeeper import cli, config
+from timekeeper.config import CONFIG_DIR as home
+
+
+def main():
+    os.umask(0o077)
+    if sys.version_info < (3, 11):
+        sys.exit("Use Python 3.11 or later")
+    args = sys.argv[1:]
+    root = Path(__file__).resolve()
+    if home.is_relative_to(root.parent):
+        sys.exit("Choose a private data folder outside the checkout.")
+    if args == ["init"]:
+        home.mkdir(mode=0o700, parents=True, exist_ok=True)
+        try:
+            with config.CLIENTS_PATH.open("x") as f:
+                f.write('{"clients": {}}\n')
+        except FileExistsError:
+            config.load()
+        print("Data folder:", home)
+        return
+    if not config.CLIENTS_PATH.is_file() and args not in [["--help"], ["-h"]]:
+        sys.exit("Run tt init first.")
+    if args and args[0] == "plugin":
+        if len(args) != 2:
+            sys.exit("tt plugin PLUGIN_FOLDER")
+        folder = Path(args[1]).expanduser().resolve(strict=True)
+        path = folder / "project-timekeeper.30s.sh"
+        shim = home / "menu-tt"
+        if any(c in str(shim) for c in "\n\r|'\""):
+            sys.exit("Use a simpler data folder path.")
+
+        def write_script(path, body):
+            text = "#!/bin/sh\n" + body + "\n"
+            if path.exists():
+                if path.read_text() != text:
+                    sys.exit(f"Refusing to replace {path}")
+            else:
+                with path.open("x") as f:
+                    f.write(text)
+            path.chmod(0o700)
+
+        write_script(
+            shim,
+            "export PROJECT_TIMEKEEPER_HOME="
+            + shlex.quote(str(home))
+            + "\nexec "
+            + shlex.join([sys.executable, str(root)])
+            + ' "$@"',
+        )
+        write_script(path, "exec " + shlex.quote(str(shim)) + " menu")
+        print(path)
+        return
+    if args in (["auto", "on"], ["auto", "off"]):
+        flag = home / "auto-enabled"
+        if args[1] == "on":
+            if sys.platform != "darwin":
+                sys.exit("Automatic matching requires macOS.")
+            flag.touch()
+        else:
+            flag.unlink(missing_ok=True)
+        print("SwiftBar matching", args[1])
+        return
+    if args in (["menu"], ["dashboard"], ["dashboard", "--no-open"]):
+        cfg = config.load()
+        enabled = (home / "auto-enabled").is_file()
+        message = None
+        if args == ["menu"] and enabled:
+            from timekeeper.poller import capture
+
+            message = capture(cfg)
+        d = cli.snapshot(cfg)
+        if args == ["menu"]:
+            import menu
+
+            menu.render(d, str(home / "menu-tt"))
+            if enabled:
+                print("Auto · " + (message or "matching enabled"))
+        else:
+            import dashboard
+
+            page = home / "week.html"
+            page.write_text(dashboard.render(d), encoding="utf-8")
+            print(page)
+            if len(args) == 1:
+                webbrowser.open(page.as_uri())
+        return
+    if args in (["-h"], ["--help"]):
+        print(
+            "Standalone commands: init | plugin FOLDER | menu | dashboard [--no-open] | auto on/off | here"
+        )
+    if args == ["here"]:
+        slug = config.load().client_for_path(os.getcwd())
+        if not slug:
+            sys.exit("No project mapped to this directory.")
+        args = ["start", slug]
+    cli.main(args)
+
+
+if __name__ == "__main__":
+    main()
