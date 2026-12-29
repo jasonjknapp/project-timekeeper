@@ -4,7 +4,7 @@ Complete the installation with the owner. Read README.md before running commands
 
 ## Inspect and test
 
-1. Prefer the supplied folder or ZIP. Otherwise clone the private repo using the owner's existing GitHub access. If access fails, ask for a ZIP or an accepted invitation. Never request tokens in chat. Use a stable location outside Downloads, such as ~/Projects/project-timekeeper. Preserve any existing checkout and local changes.
+1. Prefer the supplied folder or ZIP. Otherwise clone https://github.com/jasonjknapp/project-timekeeper. If access fails, ask for a ZIP. Never request tokens in chat. Use a stable location outside Downloads, such as ~/Projects/project-timekeeper. Preserve any existing checkout and local changes.
 2. Inspect the OS and Python version. Use Python 3.11+ on macOS or Linux. On Windows offer existing WSL for the CLI and local HTML file. Ask before installing anything or modifying shell startup, login items or permissions. No pip, cloud service or elevated privileges are needed for the tracker.
 3. From the checkout run `python3 -m unittest -v`. Resolve failures before configuring real data. Tests cover switching, weekly goals, overnight entries, menu generation, privacy and dashboard output. Never use real projects for test entries.
 4. Check whether PROJECT_TIMEKEEPER_HOME is set. Confirm the intended data location if it overrides the default. Run `python3 tt init` and `python3 tt status --json`. Reuse existing projects. Preserve any running timer.

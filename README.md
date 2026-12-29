@@ -1,14 +1,30 @@
 # Project Timekeeper
 
-Start a project from your Mac menu bar, switch when you change tasks, and see where the week went. The weekly dashboard opens in your browser from a local file. No server, account or subscription is required to run it.
+**A local project tracker for people who switch tasks throughout the day.** Start a timer in the Mac menu bar, change projects with a click and see how your week compares with your goals. The command line and dashboard also work on Linux.
 
-**[Start with the AI setup prompt](START-HERE.md)** · [Instructions for the setup assistant](AGENTS.md)
+[Set up with your AI assistant](START-HERE.md) · [Try it yourself](#try-it-yourself) · [See the tests](test_timekeeper.py)
+
+![Weekly dashboard with 11.25 hours across three fictional projects](dashboard.png)
+
+*Sample week with fictional projects. The tracker generated this dashboard from the same report the menu uses.*
+
+## Why I built it
+
+By Wednesday, a weekly goal of ten hours raises a practical question. Am I on pace, or should I make more room for this project before Friday? I wanted that answer in the menu bar, where I could see it while deciding what to work on next.
+
+I built Timekeeper into my own workflow. When someone else wanted to use it, I separated the tracking engine from my personal dashboard and added a setup guide an AI assistant can follow on a new computer.
+
+## How it works
+
+- **Count each minute once.** If you log a meeting from 10:30 to 11:00 inside a 10:00 to 11:30 work session, the total stays at 90 minutes. The [attribution engine](timekeeper/attribute.py) resolves overlapping claims before adding up the week.
+- **Keep the evidence local.** Manual tracking needs no access to your windows. Optional Mac matching checks a title against keywords on your computer and saves the matching project and time. It discards the title.
+- **Use one report everywhere.** The [reporting code](timekeeper/report.py) reads a local event log. The menu, command line and browser dashboard use those totals. You can run the tracker without a server, account or subscription.
 
 ## Try it yourself
 
 Use Python 3.11 or newer on macOS or Linux. On Windows use a Linux environment such as WSL. Native Windows lacks the file locking this version uses. Only macOS supports the SwiftBar menu and automatic matching. There are no Python packages to install.
 
-Run these commands from the checkout. Replace the example project with your own. The tests use temporary data and never sample your desktop.
+Download and extract the ZIP from GitHub or clone this repository. Run these commands from its folder. Replace the example project with your own. The tests use temporary data and never sample your desktop.
 
 ```sh
 python3 -m unittest -v
